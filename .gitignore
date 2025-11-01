@@ -1,0 +1,15 @@
+# Python general
+__pycache__/
+*.pyc
+.env
+.venv/
+
+# Config and credentials
+config/credentials/*.json
+
+# Data and logs
+logs/*.log
+posts/
+
+# System files
+.DS_Store
