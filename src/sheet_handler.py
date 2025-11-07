@@ -27,40 +27,30 @@ def connect_to_sheet():
         logger.error(f"Error connecting to Google Sheets: {e}")
         return None
     
-def write_to_sheet(news_items):
+def update_generated_content(row_index, summary, tags):
     
-    sheet = connect_to_sheet()
-    if not sheet:
-        return
-
-    date_today = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
     try:
-        for item in news_items:
-            # Support both tuple and dict formats
-            if isinstance(item, tuple):
-                headline, summary, tags = item
-            elif isinstance(item, dict):
-                headline = item.get("headline", "")
-                summary = item.get("summary", "")
-                tags = item.get("tags", "")
-            else:
-                continue
+        sheet = connect_to_sheet()
+        if not sheet:
+            logger.error("Google Sheet connection failed while updating content.")
+            return False
 
-            row = [date_today, headline, summary, tags]
-            sheet.append_row(row)
+        # Update Summary and Tags cells1
+        sheet.update_cell(row_index, 4, summary)  # Summary column
+        sheet.update_cell(row_index, 5, tags)     # Tags column
+        sheet.update_cell(row_index, 6, "generated")  # Status column
+
+        logger.info(f"Updated row {row_index} with Gemini-generated summary and tags.")
+        return True
+
     except Exception as e:
-        logger.error(f"Error Writing to Google Sheets: {e}")
+        logger.exception(f"Error updating generated content in Google Sheet: {e}")
+        return False
+
 
 if __name__ == "__main__":
 
-    from datetime import datetime
-    
-    # sample data similar to what Gemini outputs
-    test_data = [
-        ("Test Headline 1", "This is a summary for headline 1.", "#AI #News #Tech"),
-        ("Test Headline 2", "This is another summary for headline 2.", "#Data #ML #AI")
-    ]
-
-    logger.info("🧪 Connecting to Google Sheet...")
-    write_to_sheet(test_data)
+    # Test update
+    logger.info("🧪 Testing content update...")
+    success = update_generated_content(2, "AI explains gravity and its effect on space.", "#AI #Science #Learning")
+    logger.info(f"Update status: {'Success' if success else 'Failed'}")
