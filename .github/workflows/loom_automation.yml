@@ -3,7 +3,7 @@ name: Loom Daily Automation
 on:
   schedule:
     - cron: "30 3 * * *"  # Runs every day at 9 AM IST
-  workflow_dispatch:  # lets you manually trigger it
+  workflow_dispatch:  
 
 jobs:
   run:
@@ -27,6 +27,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS}}
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}

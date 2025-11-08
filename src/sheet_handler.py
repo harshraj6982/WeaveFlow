@@ -9,23 +9,37 @@ def connect_to_sheet():
         scope = ["https://spreadsheets.google.com/feeds",
                  "https://www.googleapis.com/auth/drive"]
 
-        # Path to your Google credentials file
-        creds_path = os.path.join("config", "credentials", "google_credentials.json")
+        creds = None
 
-        # Load credentials
-        creds = ServiceAccountCredentials.from_json_keyfile_name(creds_path, scope)
+        # Try local credentials file first
+        creds_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+        if creds_path and os.path.exists(creds_path):
+            creds = ServiceAccountCredentials.from_json_keyfile_name(creds_path, scope)
+            logger.info("Loaded Google credentials from local file.")
+        else:
+            # Try to load from GitHub secret
+            creds_json = os.getenv("GOOGLE_CREDENTIALS_JSON")
+            if not creds_json:
+                raise FileNotFoundError("Google credentials not found (local or secret).")
+
+            creds_dict = json.loads(creds_json)
+            creds = ServiceAccountCredentials.from_json_keyfile_dict(creds_dict, scope)
+            logger.info("Loaded Google credentials from environment secret.")
+
         client = gspread.authorize(creds)
 
-        # Get Sheet ID from .env
-        from dotenv import load_dotenv
-        load_dotenv()
         sheet_id = os.getenv("GOOGLE_SHEET_ID")
+        if not sheet_id:
+            raise ValueError("GOOGLE_SHEET_ID not found in environment.")
 
-        sheet = client.open_by_key(sheet_id).sheet1  # first sheet
+        sheet = client.open_by_key(sheet_id).sheet1
+        logger.info("Connected to Google Sheet successfully.")
         return sheet
+
     except Exception as e:
         logger.error(f"Error connecting to Google Sheets: {e}")
         return None
+
     
 def update_generated_content(row_index, summary, tags):
     
