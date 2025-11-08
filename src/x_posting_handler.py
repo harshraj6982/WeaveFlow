@@ -69,7 +69,7 @@ def post_to_x(headline: str, summary: str, tags: str, row_index: int = None):
         tweet_id = resp.get("data", {}).get("id")
 
         if tweet_id:
-            logger.info(f"✅ Tweet posted successfully (v2). id={tweet_id}")
+            logger.info(f"Posted Successfully! TweetID = {tweet_id}")
             if row_index:
                 try:
                     sheet = connect_to_sheet()
@@ -81,11 +81,11 @@ def post_to_x(headline: str, summary: str, tags: str, row_index: int = None):
 
             return {"status": "success", "tweet_id": tweet_id}
         else:
-            logger.warning("⚠️ Tweet post response did not contain an ID: %s", resp)
+            logger.warning("Tweet post response did not contain an ID: %s", resp)
             return {"status": "unknown", "response": resp}
 
     except Exception as e:
-        logger.exception("❌ Error posting to X: %s", e)
+        logger.exception("Error posting: %s", e)
         if hasattr(e, "response"):
             try:
                 logger.error("HTTP %s\n%s", e.response.status_code, e.response.text)

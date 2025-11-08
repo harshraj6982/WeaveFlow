@@ -18,15 +18,15 @@ def find_next_ready_headline():
     try:
         sheet = connect_to_sheet()
         if not sheet:
-            logger.error("Failed to connect to Google Sheet.")
+            logger.error("Failed to Connect to Google Sheet.")
             return None
 
         all_rows = sheet.get_all_values()
         if len(all_rows) <= 1:
-            logger.warning("No data rows found in sheet.")
+            logger.warning("No Data Rows Found in Sheet.")
             return None
 
-        # Expected columns: ID | Date | Headline | Summary | Tags | Status 
+        # Expected columns: ID | Date | Headline | Summary | Tags | Status | Tweet ID
         for idx, row in enumerate(all_rows[1:], start=2):
             if len(row) < 6:
                 continue
@@ -35,20 +35,19 @@ def find_next_ready_headline():
             status = row[5].strip().lower()
 
             if summary == "" and status in ("ready", "pending"):
-                logger.info(f"Found headline to generate (row {idx}): {row[2]}")
                 return idx, row
 
-        logger.exception("No pending or ready headlines found.")
+        logger.exception("No Available Content Found.")
         return None
 
     except Exception as e:
-        logger.exception("Error while finding next ready headline: %s", e)
+        logger.exception("Error while Finding Next Content: %s", e)
         return None
 
 def generate_content_from_gemini(headline):
 
     if not headline:
-        logger.exception("Headline not found")
+        logger.exception("Content not Found")
         return
 
     prompt = f''' Write a short, social media post explaining the working about "{headline}" in this exact format: ("headline", "summary", "hashtags"). The headline should be the same. The summary must be clear, informative, and easy to read. Add real-life examples only if they are relevant and true. Use an educational and engaging tone. Include 3-5 short and relevant hashtags. Output only one result in the exact tuple format, the whole output must be strictly under 270 characters including whitespaces, nothing else. '''
@@ -89,7 +88,7 @@ def generate_content_from_gemini(headline):
                 else:
                     summary = content.strip()
                     tags = ""
-                logger.info(f"Generated Content (2-part fallback) for: {headline}")
+                logger.info(f"Generated Content...")
                 return headline_out.strip(), summary.strip(), tags.strip()
 
             logger.warning(f"Could not parse Gemini output: {text_response}")
@@ -100,7 +99,7 @@ def generate_content_from_gemini(headline):
         tags = re.sub(r"['\"\(\)]", "", tags)
         tags = " ".join(tag.strip() for tag in tags.split(",") if tag.strip())
 
-        logger.info(f"Generated Content Successfully for: {headline}")
+        logger.info(f"Generated Content Successfully...")
         return headline_out.strip(), summary.strip(), tags.strip()
 
     except Exception as e:

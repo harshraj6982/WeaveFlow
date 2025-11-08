@@ -16,18 +16,18 @@ def main():
 
     # Step 1: Find next ready headline
     try:
-        logger.info("Searching for next 'ready' headline in Google Sheet...")
+        logger.info("Searching for Available Content...")
         result = find_next_ready_headline()
         if not result:
-            logger.warning("No ready headline found — stopping execution.")
+            logger.warning("No Available Content Found! Exiting Workflow...")
             return
 
         row_index, row_data = result
         headline = row_data[2]
-        logger.info(f"Found headline (Row {row_index}): {headline}")
+        logger.info(f"Content Found at (Row {row_index})...")
 
     except Exception as e:
-        logger.exception(f"Error fetching headline from sheet: {e}")
+        logger.exception(f"Error Fetching Headline from Sheet: {e}")
         return
 
     # Step 2: Generate content for the found headline
