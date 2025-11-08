@@ -19,7 +19,7 @@ def connect_to_sheet():
             logger.info("Loaded Google credentials from local file.")
         else:
             # Try to load from GitHub secret
-            creds_json = os.getenv("GOOGLE_CREDENTIALS_JSON")
+            creds_json = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
             if not creds_json:
                 raise FileNotFoundError("Google credentials not found (local or secret).")
 
